@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PulseSwap — Decentralized Exchange</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%236966ff'/><path d='M8 16h16M16 8v16' stroke='%23a3e635' stroke-width='2.5' stroke-linecap='round'/></svg>"/>
+  <link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=DM+Mono:wght@400;500&family=Figtree:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="nav-logo">
+      <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+        <rect width="32" height="32" rx="8" fill="var(--accent)"/>
+        <path d="M8 16h16M16 8v16" stroke="var(--lime)" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+      <span class="logo-text">PulseSwap</span>
+    </div>
+
+    <div class="nav-tabs" id="navTabs">
+      <button class="nav-tab active" onclick="switchTab('swap',this)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4"/>
+        </svg>
+        Swap
+      </button>
+      <button class="nav-tab" onclick="switchTab('pools',this)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4.03 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4.03 3 9 3s9-1.34 9-3"/>
+        </ellipse>
+        </svg>
+        Pools
+      </button>
+      <button class="nav-tab" onclick="switchTab('stake',this)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+        </svg>
+        Stake
+      </button>
+      <button class="nav-tab" onclick="switchTab('portfolio',this)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>
+        </svg>
+        Portfolio
+      </button>
+    </div>
+
+    <div class="nav-right">
+      <!-- Theme Toggle -->
+      <button class="theme-toggle" onclick="toggleTheme()" title="Toggle theme" id="themeBtn">
+        <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+        </svg>
+        <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="display:none">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+      </button>
+
+      <!-- Network Badge -->
+      <div class="network-badge" id="networkBadge" onclick="toggleNetworkMenu()">
+        <span class="net-dot"></span>
+        <span id="networkName">Ethereum</span>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="network-menu glass" id="networkMenu" style="display:none">
+        <div class="network-option active" onclick="selectNetwork('Ethereum','#627eea')">
+          <span class="net-dot" style="background:#627eea"></span> Ethereum
+        </div>
+        <div class="network-option" onclick="selectNetwork('BNB Chain','#f0b90b')">
+          <span class="net-dot" style="background:#f0b90b"></span> BNB Chain
+        </div>
+        <div class="network-option" onclick="selectNetwork('Polygon','#8247e5')">
+          <span class="net-dot" style="background:#8247e5"></span> Polygon
+        </div>
+        <div class="network-option" onclick="selectNetwork('Arbitrum','#12aaff')">
+          <span class="net-dot" style="background:#12aaff"></span> Arbitrum
+        </div>
+      </div>
+
+      <!-- Connect Wallet -->
+      <button class="btn-connect" id="connectBtn" onclick="connectWallet()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <rect x="2" y="6" width="20" height="14" rx="2"/><path d="M16 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM22 10V8a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v2"/>
+        </svg>
+        Connect Wallet
+      </button>
+
+      <!-- Mobile menu toggle -->
+      <button class="mobile-menu-btn" onclick="toggleMobileMenu()" id="mobileMenuBtn">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M3 12h18M3 6h18M3 18h18"/>
+        </svg>
+      </button>
+    </div>
+  </nav>
+
+  <!-- MOBILE NAV DRAWER -->
+  <div class="mobile-drawer" id="mobileDrawer">
+    <button class="drawer-tab" onclick="switchTab('swap');closeMobileMenu()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4"/></svg>
+      Swap
+    </button>
+    <button class="drawer-tab" onclick="switchTab('pools');closeMobileMenu()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4.03 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4.03 3 9 3s9-1.34 9-3"/></svg>
+      Pools
+    </button>
+    <button class="drawer-tab" onclick="switchTab('stake');closeMobileMenu()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      Stake
+    </button>
+    <button class="drawer-tab" onclick="switchTab('portfolio');closeMobileMenu()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+      Portfolio
+    </button>
+  </div>
+
+  <main class="main">
+
+    <!-- ── SWAP TAB ── -->
+    <div id="tab-swap" class="tab-content active">
+      <div class="swap-layout">
+
+        <!-- LEFT: SWAP CARD -->
+        <div class="swap-col">
+          <div class="card swap-card">
+            <div class="card-header">
+              <h2 class="card-title">Swap Tokens</h2>
+              <button class="settings-btn" onclick="toggleSettings()" title="Swap Settings">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+              </button>
+            </div>
+
+            <!-- SETTINGS PANEL -->
+            <div class="settings-panel" id="settingsPanel" style="display:none">
+              <div class="setting-row">
+                <span class="setting-label">Slippage Tolerance</span>
+                <div class="slippage-opts">
+                  <button class="slip-btn active" onclick="setSlippage(0.1,this)">0.1%</button>
+                  <button class="slip-btn" onclick="setSlippage(0.5,this)">0.5%</button>
+                  <button class="slip-btn" onclick="setSlippage(1,this)">1%</button>
+                  <input type="number" id="customSlippage" class="slip-input" placeholder="Custom" min="0" max="50" oninput="setSlippage(this.value)"/>
+                </div>
+              </div>
+              <div class="setting-row">
+                <span class="setting-label">Transaction Deadline</span>
+                <div style="display:flex;align-items:center;gap:8px">
+                  <input type="number" value="20" class="slip-input" style="width:60px"/> <span style="font-size:0.8rem;color:var(--muted)">minutes</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- FROM TOKEN -->
+            <div class="token-box" id="fromBox">
+              <div class="token-box-header">
+                <span class="token-label">From</span>
+                <span class="token-balance" id="fromBalance">Balance: —</span>
+              </div>
+              <div class="token-input-row">
+                <input type="number" id="fromAmount" class="token-amount-input" placeholder="0.00" oninput="calculateSwap()"/>
+                <button class="token-select-btn" id="fromTokenBtn" onclick="openTokenModal('from')">
+                  <img id="fromTokenImg" src="" alt="" width="22" height="22" style="border-radius:50%;display:none"/>
+                  <span id="fromTokenSymbol">Select</span>
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>
+                </button>
+              </div>
+              <div class="token-usd" id="fromUsd">—</div>
+            </div>
+
+            <!-- SWAP ARROW -->
+            <div class="swap-arrow-wrap">
+              <button class="swap-arrow-btn" onclick="flipTokens()" title="Flip tokens">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4"/>
+                </svg>
+              </button>
+            </div>
+
+            <!-- TO TOKEN -->
+            <div class="token-box" id="toBox">
+              <div class="token-box-header">
+                <span class="token-label">To</span>
+                <span class="token-balance" id="toBalance">Balance: —</span>
+              </div>
+              <div class="token-input-row">
+                <input type="number" id="toAmount" class="token-amount-input" placeholder="0.00" readonly/>
+                <button class="token-select-btn" id="toTokenBtn" onclick="openTokenModal('to')">
+                  <img id="toTokenImg" src="" alt="" width="22" height="22" style="border-radius:50%;display:none"/>
+                  <span id="toTokenSymbol">Select</span>
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>
+                </button>
+              </div>
+              <div class="token-usd" id="toUsd">—</div>
+            </div>
+
+            <!-- SWAP DETAILS -->
+            <div class="swap-details" id="swapDetails" style="display:none">
+              <div class="detail-row">
+                <span>Rate</span>
+                <span id="swapRate">—</span>
+              </div>
+              <div class="detail-row">
+                <span>Price Impact</span>
+                <span id="priceImpact" class="low-impact">—</span>
+              </div>
+              <div class="detail-row">
+                <span>Slippage</span>
+                <span id="slippageDisplay">0.5%</span>
+              </div>
+              <div class="detail-row">
+                <span>Est. Gas Fee</span>
+                <span id="gasFee">~$2.40</span>
+              </div>
+              <div class="detail-row">
+                <span>Min. Received</span>
+                <span id="minReceived">—</span>
+              </div>
+            </div>
+
+            <button class="btn-swap" id="swapBtn" onclick="executeSwap()">Connect Wallet to Swap</button>
+          </div>
+        </div>
+
+        <!-- RIGHT: CHART + STATS -->
+        <div class="swap-right-col">
+          <div class="card chart-card">
+            <div class="chart-top">
+              <div>
+                <div class="chart-pair" id="chartPair">Select tokens to view chart</div>
+                <div class="chart-rate-big" id="chartRateBig">—</div>
+              </div>
+              <div class="chart-period-btns">
+                <button class="period-btn active" onclick="setChartPeriod(1,this)">1D</button>
+                <button class="period-btn" onclick="setChartPeriod(7,this)">7D</button>
+                <button class="period-btn" onclick="setChartPeriod(30,this)">1M</button>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="swapChart"></canvas>
+            </div>
+          </div>
+
+          <div class="card stats-card">
+            <h3 class="card-title">Market Stats</h3>
+            <div class="market-stats" id="marketStats">
+              <div class="mstat"><span class="mstat-label">Total Value Locked</span><span class="mstat-val" id="statTVL">—</span></div>
+              <div class="mstat"><span class="mstat-label">24h Volume</span><span class="mstat-val" id="statVol">—</span></div>
+              <div class="mstat"><span class="mstat-label">Total Pairs</span><span class="mstat-val">247</span></div>
+              <div class="mstat"><span class="mstat-label">Active Users</span><span class="mstat-val">14,820</span></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── POOLS TAB ── -->
+    <div id="tab-pools" class="tab-content">
+      <div class="tab-header">
+        <div>
+          <h2 class="page-title">Liquidity Pools</h2>
+          <p class="page-sub">Provide liquidity and earn trading fees</p>
+        </div>
+        <button class="btn-primary" onclick="openAddLiquidity()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          Add Liquidity
+        </button>
+      </div>
+
+      <div class="pools-stats-row">
+        <div class="card pool-stat-card">
+          <div class="ps-label">Total Value Locked</div>
+          <div class="ps-val" id="poolTVL">$4.82B</div>
+          <div class="ps-change up">+2.4% today</div>
+        </div>
+        <div class="card pool-stat-card">
+          <div class="ps-label">24h Fees Earned</div>
+          <div class="ps-val">$1.24M</div>
+          <div class="ps-change up">+8.1% today</div>
+        </div>
+        <div class="card pool-stat-card">
+          <div class="ps-label">Active Pools</div>
+          <div class="ps-val">247</div>
+          <div class="ps-change" style="color:var(--muted)">Across all pairs</div>
+        </div>
+      </div>
+
+      <div class="card table-card">
+        <div class="table-toolbar">
+          <input type="text" class="search-input" placeholder="Search pools..." oninput="filterPools(this.value)" id="poolSearch"/>
+          <div class="sort-tabs">
+            <button class="sort-tab active" onclick="sortPools('tvl',this)">TVL</button>
+            <button class="sort-tab" onclick="sortPools('apy',this)">APY</button>
+            <button class="sort-tab" onclick="sortPools('volume',this)">Volume</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr>
+              <th>#</th><th>Pool</th><th>TVL</th><th>APY</th><th>24h Volume</th><th>7d Fees</th><th></th>
+            </tr></thead>
+            <tbody id="poolsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── STAKE TAB ── -->
+    <div id="tab-stake" class="tab-content">
+      <div class="tab-header">
+        <div>
+          <h2 class="page-title">Staking</h2>
+          <p class="page-sub">Stake tokens to earn rewards</p>
+        </div>
+      </div>
+
+      <div class="stake-grid" id="stakeGrid"></div>
+    </div>
+
+    <!-- ── PORTFOLIO TAB ── -->
+    <div id="tab-portfolio" class="tab-content">
+      <div class="tab-header">
+        <div>
+          <h2 class="page-title">Your Portfolio</h2>
+          <p class="page-sub">Track your DeFi positions</p>
+        </div>
+      </div>
+
+      <div class="portfolio-overview">
+        <div class="card port-card">
+          <div class="port-label">Total Value</div>
+          <div class="port-big-val" id="portTotal">$0.00</div>
+          <div class="port-change up" id="portChange">+$0.00 today</div>
+        </div>
+        <div class="card port-card">
+          <div class="port-label">Pool Positions</div>
+          <div class="port-big-val">$12,450.00</div>
+          <div class="port-change up">Earning 18.4% APY</div>
+        </div>
+        <div class="card port-card">
+          <div class="port-label">Staking Rewards</div>
+          <div class="port-big-val">$842.30</div>
+          <div class="port-change up">+$24.10 today</div>
+        </div>
+      </div>
+
+      <div class="card table-card" style="margin-top:20px">
+        <h3 class="card-title" style="padding:20px 20px 0">Token Holdings</h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Token</th><th>Balance</th><th>Price</th><th>Value</th><th>24h</th></tr></thead>
+            <tbody id="portfolioBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- TOKEN SELECT MODAL -->
+  <div class="modal-overlay" id="tokenModalOverlay" onclick="closeTokenModal(event)">
+    <div class="modal card" id="tokenModal">
+      <div class="modal-header">
+        <h3>Select Token</h3>
+        <button class="modal-close-btn" onclick="closeTokenModalDirect()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <input type="text" class="token-search-input" placeholder="Search name or paste address..." oninput="filterTokens(this.value)" id="tokenSearchInput"/>
+      <div class="token-list" id="tokenList"></div>
+    </div>
+  </div>
+
+  <!-- SWAP CONFIRM MODAL -->
+  <div class="modal-overlay" id="swapModalOverlay" onclick="closeSwapModal(event)">
+    <div class="modal card" id="swapModal">
+      <div class="modal-header">
+        <h3>Confirm Swap</h3>
+        <button class="modal-close-btn" onclick="closeSwapModalDirect()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="swapModalContent"></div>
+    </div>
+  </div>
+
+  <!-- ADD LIQUIDITY MODAL -->
+  <div class="modal-overlay" id="liquidityModalOverlay" onclick="closeLiquidityModal(event)">
+    <div class="modal card" id="liquidityModal">
+      <div class="modal-header">
+        <h3>Add Liquidity</h3>
+        <button class="modal-close-btn" onclick="closeLiquidityModalDirect()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="liq-form">
+        <p style="color:var(--muted);font-size:0.875rem;margin-bottom:16px">Select a pair and deposit equal value of both tokens to earn trading fees.</p>
+        <select class="glass-select" id="liqPair">
+          <option>ETH / USDC</option><option>BTC / ETH</option><option>SOL / USDC</option><option>ETH / DAI</option>
+        </select>
+        <input type="number" class="liq-input" placeholder="Amount Token A" style="margin-top:12px"/>
+        <input type="number" class="liq-input" placeholder="Amount Token B" style="margin-top:8px"/>
+        <button class="btn-primary" style="width:100%;margin-top:16px" onclick="closeLiquidityModalDirect();showToast('Liquidity added successfully!')">Add Liquidity</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
