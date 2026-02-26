@@ -100,11 +100,18 @@ const HOLDINGS = [
    INIT
 ───────────────────────────── */
 async function init() {
-  await loadPrices();
+  // Render static data immediately - no API needed
   renderPoolsTable(POOLS);
   renderStakeGrid();
+
+  // Then load prices
+  await loadPrices();
+
+  // Then render data-dependent views
   renderPortfolio();
   setDefaultTokens();
+  loadMarketStats();
+
   setInterval(accrueRewards, 1000);
   setInterval(loadPrices, 60000);
 }
